@@ -1,5 +1,7 @@
 # llm-route-canary
 
+![Charcoal drawing: a person at a small mine entrance holds a cord that runs down through a maze of hidden tunnels to a blue canary in a cage.](assets/header.webp)
+
 Detects changes in the observable signs of which servers answer for an LLM model, and requests to a link you put only in a prompt.
 
 **Inspired by HD Moore.** This tool exists because of his Dragos post, ["Three breaches, endless leaks: Your AI supply chain needs canaries"](https://www.dragos.com/blog/ai-supply-chain-security-canary-tokens) (November 2026). The method is his, with thanks to him for publishing it. This is an independent implementation, not affiliated with HD Moore or Dragos.
@@ -52,6 +54,29 @@ A canary prompt, and what later requests to its link mean
 ```
 
 ## How it works
+
+Blue lines are the route check and orange lines are the prompt canary. Arrows show which way data moves. Dotted lines may never happen, and that proves nothing. Health alerts and the self-test are left out.
+
+```mermaid
+flowchart TB
+    Send["Sender<br/>(canary.ts send)"] -->|"Then starts"| Trace["Tracer<br/>(src/trace.ts)"]
+    Send -->|"Prompt canary:<br/>own link + password"| Provider["Model Provider"]
+    Trace -->|"Route check:<br/>small probes"| Provider
+    Provider -->|"Errors, reply IDs,<br/>token counts"| Trace
+
+    Provider -.->|"Fetches the<br/>probe image"| Worker["Catcher: Cloudflare Worker<br/>on its own domain"]
+    Provider -.->|"Prompt gets used<br/>somewhere else"| Anyone["Anyone with the prompt<br/>(provider included)"]
+    Anyone -.->|"Opens the link or<br/>uses the password"| Worker
+    Worker -->|"Logs the request"| D1["Cloudflare D1"]
+
+    D1 -->|"Image fetches"| Trace
+    D1 -->|"Prompt link hits"| Poller["Poller<br/>(canary.ts poll)"]
+    Trace -->|"New image fetcher<br/>or error source"| Alerts["Alerts File<br/>(JSON lines)"]
+    Poller -->|"Early, late or<br/>password alert"| Alerts
+
+    linkStyle 2,3,4,8,10 stroke:#2f81f7,stroke-width:2px
+    linkStyle 1,5,6,9,11 stroke:#d9730d,stroke-width:2px
+```
 
 1. You deploy the catcher, a Worker that logs requests to links this tool could have made on your canary domain.
 2. `send` gives each target a prompt with its own link and a random password. Only the password's hash is saved.
