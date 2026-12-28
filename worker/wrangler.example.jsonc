@@ -1,0 +1,26 @@
+{
+  "$schema": "node_modules/wrangler/config-schema.json",
+  "name": "llm-canary",
+  "main": "src/index.ts",
+  "compatibility_date": "2026-11-01",
+  "workers_dev": false,
+  "preview_urls": false,
+  // Use a whole domain you own and use for nothing else. Cloudflare's free certificate covers
+  // files-abc.example.net but not files-abc.canary.example.net, so a nested name never works.
+  "vars": {
+    "CANARY_DOMAIN": "example.net"
+  },
+  "routes": [
+    { "pattern": "*.example.net/*", "zone_name": "example.net" }
+  ],
+  "d1_databases": [
+    {
+      "binding": "DB",
+      "database_name": "llm-canary",
+      "database_id": "REPLACE_WITH_YOUR_D1_DATABASE_ID"
+    }
+  ],
+  "triggers": { "crons": ["0 4 * * *"] },
+  // Invocation logs record full request URLs, which would put a bait password in plain text.
+  "observability": { "logs": { "enabled": true, "invocation_logs": false } }
+}

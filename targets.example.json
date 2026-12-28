@@ -1,0 +1,31 @@
+{
+  "targets": [
+    {
+      "type": "openai",
+      "endpoint": "openai-api",
+      "url": "https://api.openai.com/v1/chat/completions",
+      "apiKeyEnv": "OPENAI_API_KEY",
+      "model": "gpt-4.1-mini",
+      "maxTokensField": "max_completion_tokens",
+      "imageCapable": true
+    },
+    {
+      "type": "anthropic",
+      "endpoint": "anthropic-api",
+      "apiKeyEnv": "ANTHROPIC_API_KEY",
+      "model": "claude-sonnet-4-5",
+      "imageCapable": true
+    },
+    {
+      "type": "openrouter",
+      "model": "google/gemini-2.5-flash",
+      "apiKeyEnv": "OPENROUTER_API_KEY",
+      "imageCapable": true,
+      "expandProviders": true,
+      "maxProviders": 4,
+      "providerPrefs": {
+        "zdr": true
+      }
+    }
+  ]
+}

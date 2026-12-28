@@ -1,0 +1,13 @@
+.llm-canary/
+/targets.json
+/prompts.json
+.env
+.env.*
+!.env.example
+*.db
+*.db-wal
+*.db-shm
+node_modules/
+worker/.wrangler/
+worker/wrangler.jsonc
+.DS_Store
